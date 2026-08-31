@@ -7,16 +7,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
-
 client = Groq(
-        api_key=os.environ.get("GROQ_API_KEY"),
-    )
+    api_key=os.environ.get("GROQ_API_KEY")
+)
 
-class chatRequest(BaseModel):
-    message : str
+
+class ChatRequest(BaseModel):
+    message: str
+
 
 app = FastAPI()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -25,8 +26,9 @@ app.add_middleware(
     allow_credentials=True
 )
 
+
 def get_bot_response(user_message):
-    message=user_message.lower()
+    message = user_message.lower()
 
     chat_completion = client.chat.completions.create(
         messages=[
@@ -35,7 +37,7 @@ def get_bot_response(user_message):
                 "content": message,
             }
         ],
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-20b",
         stream=False,
     )
 
@@ -43,7 +45,9 @@ def get_bot_response(user_message):
 
 
 @app.post("/chat")
-async def chat(request:chatRequest):
-    reply=get_bot_response(request.message)
-    return {"reply":reply}
-    
+async def chat(request: ChatRequest):
+    reply = get_bot_response(request.message)
+
+    return {
+        "reply": reply
+    }
